@@ -5,7 +5,7 @@ Accept: application/json
 
 ###
 
-GET {{testing_project_HostAddress}}/weatherforecast/
+GET {{testing_project_HostAddress}}/scalar/v1.json
 Accept: application/json
 
 ###

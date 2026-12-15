@@ -15,6 +15,10 @@ Has all code.
 
 Data related things, DBContext, Migrations etc.
 
+### src/Collection.Api/Domain
+
+Core things; Entity classes, enums
+
 ### src/Collection.Api/Features
 
 Controllers, Services, DTOs under same featuer they are related to.
