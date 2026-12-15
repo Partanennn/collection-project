@@ -1,0 +1,11 @@
+using System.ComponentModel.DataAnnotations;
+
+public class User : MetaData
+{
+  [Required]
+  public string Name { get; set; } = string.Empty;
+
+  public string? Username { get; set; }
+
+  public Role Role { get; set; } = Role.User;
+}

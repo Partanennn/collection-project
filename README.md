@@ -32,3 +32,9 @@ Error handling, CORS etc.
 Postgres for local development. Commands:
 Start docker:
 `docker compose up -d`
+
+Migration:
+`dotnet ef migration add {Name} --project src/Collection.Api --output-dir Data/Migrations`
+
+Update Database:
+`dotnet ef database update --project src/Collection.Api`

@@ -4,8 +4,6 @@ using Microsoft.AspNetCore.Mvc;
 [Route("api/[controller]")]
 public class BooksController : ControllerBase
 {
-  public BooksController() { }
-
   [HttpGet]
   public ActionResult<List<BookDto>> GetBook()
   {
