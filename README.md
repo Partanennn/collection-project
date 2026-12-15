@@ -1,2 +1,28 @@
 # dotnet-api-project
-Dotnet API project for learning and testing
+Creating Book and Movie collection .NET project that connects to postgreSQL.
+
+.NET API project for learning and testing .NET and AI usage in projects. Probably will still be mostly hand written code so I actually learn the ropes.
+
+Might add frontend here also at somepoint and learn some new framework or just use Claude to generate it completely.
+
+## Structure
+
+### src/Collection.Api
+
+Has all code.
+
+### src/Collection.Api/Data
+
+Data related things, DBContext, Migrations etc.
+
+### src/Collection.Api/Features
+
+Controllers, Services, DTOs under same featuer they are related to.
+
+### src/Collection.Api/Infrastructure
+
+Error handling, CORS etc.
+
+### docker-compose.yml
+
+Postgres for local development
