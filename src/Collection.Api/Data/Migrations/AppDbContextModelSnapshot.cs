@@ -15,7 +15,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261215174626_Init";
+    public override string LastMigrationId => "20261215185855_UpdateMetadataId";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -28,11 +28,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Book", b =>
             {
-                var id = b.Property<int>("Id")
+                b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("integer");
-
-                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+                    .HasColumnType("uuid");
 
                 b.Property<string>("Author")
                     .HasColumnType("text");
@@ -77,11 +75,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Movie", b =>
             {
-                var id = b.Property<int>("Id")
+                b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("integer");
-
-                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+                    .HasColumnType("uuid");
 
                 b.Property<string>("CoverImagePath")
                     .HasColumnType("text");
@@ -132,11 +128,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("User", b =>
             {
-                var id = b.Property<int>("Id")
+                b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("integer");
-
-                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+                    .HasColumnType("uuid");
 
                 b.Property<DateTime>("CreatedAt")
                     .HasColumnType("timestamp with time zone");
