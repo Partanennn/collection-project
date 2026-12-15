@@ -1,31 +1,58 @@
+using System.Runtime.CompilerServices;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 [ApiController]
 [Route("api/[controller]")]
 public class BooksController : ControllerBase
 {
-  [HttpGet]
-  public ActionResult<List<BookDto>> GetBook()
+  private readonly AppDbContext _db;
+
+  public BooksController(AppDbContext db) => _db = db;
+
+  [HttpPost]
+  public async Task<ActionResult<BookDto>> CreateBook(CreateBook newBook)
   {
-    return Ok(new List<BookDto>
+    var book = new Book
     {
-      new(
-        "The Hobbit",
-        "J.R.R. Tolkien",
-        "9780547928227",
-        new DateTime(1937, 9, 21))
-    });
+      Title = newBook.Title,
+      Author = newBook.Author
+    };
+
+    // TODO: Add book data fetch from 3rd party
+    _db.Books.Add(book);
+    await _db.SaveChangesAsync();
+
+    var dto = new BookDto(book.Title, book.Author, book.Isbn,
+      book.PublishedDate, book.CoverImagePath, book.Format, book.PurchaseDate);
+    return CreatedAtAction(nameof(GetById), new { id = book.Id }, dto);
+  }
+
+  [HttpGet("{id:Guid}")]
+  public async Task<ActionResult<BookDto>> GetById(Guid id)
+  {
+    var book = await _db.Books.AsNoTracking().FirstOrDefaultAsync(b => b.Id == id);
+    if (book is null)
+    {
+      return Ok();
+    }
+    return new BookDto(book.Title, book.Author, book.Isbn, book.PublishedDate, book.CoverImagePath, book.Format, book.PurchaseDate);
   }
 
   [HttpPost]
-  public ActionResult<BookDto> AddBook()
+  public ActionResult<BookDto> UpdateBook(UpdateBook book)
   {
-    return Ok(
-      new BookDto(
-        "The Hobbit",
-        "J.R.R. Tolkien",
-        "9780547928227",
-        new DateTime(1937, 9, 21)
-      ));
+    throw new NotImplementedException();
+  }
+
+  [HttpDelete]
+  public async Task<ActionResult> DeleteBook(int id)
+  {
+    var book = await _db.Books.FindAsync(id);
+    if (book is null) return NotFound();
+
+    _db.Books.Remove(book);
+    await _db.SaveChangesAsync();
+    return NoContent();
   }
 }

@@ -1,6 +1,6 @@
 @collection_project_HostAddress = http://localhost:5183
 
-GET {{collection_project_HostAddress}}/api/books
+GET {{collection_project_HostAddress}}/api/books/1
 Accept: application/json
 
 ###
