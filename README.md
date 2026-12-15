@@ -1,9 +1,9 @@
-# dotnet-api-project
+# Collection Project
 Creating Book and Movie collection .NET project that connects to postgreSQL.
 
-.NET API project for learning and testing .NET and AI usage in projects. Probably will still be mostly hand written code so I actually learn the ropes.
+.NET API project for learning and testing .NET and AI usage in projects. Probably will still be mostly hand write code so I actually learn the things.
 
-Might add frontend here also at somepoint and learn some new framework or just use Claude to generate it completely.
+Might add frontend here also at somepoint and learn some new framework or just use Claude to generate it completely, probably the latter.
 
 ## Structure
 
@@ -29,4 +29,6 @@ Error handling, CORS etc.
 
 ### docker-compose.yml
 
-Postgres for local development
+Postgres for local development. Commands:
+Start docker:
+`docker compose up -d`

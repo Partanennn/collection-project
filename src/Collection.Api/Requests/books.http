@@ -1,0 +1,15 @@
+@collection_project_HostAddress = http://localhost:5183
+
+GET {{collection_project_HostAddress}}/api/books
+Accept: application/json
+
+###
+
+POST {{collection_project_HostAddress}}/api/books
+Accept: application/json
+
+{
+  "id": 1
+}
+
+###

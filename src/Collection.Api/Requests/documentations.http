@@ -1,11 +1,11 @@
-@testing_project_HostAddress = http://localhost:5183
+@collection_project_HostAddress = http://localhost:5183
 
-GET {{testing_project_HostAddress}}/openapi/v1.json
+GET {{collection_project_HostAddress}}/openapi/v1.json
 Accept: application/json
 
 ###
 
-GET {{testing_project_HostAddress}}/scalar/v1.json
+GET {{collection_project_HostAddress}}/scalar/v1.json
 Accept: application/json
 
 ###
