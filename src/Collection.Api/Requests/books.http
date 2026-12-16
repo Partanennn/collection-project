@@ -5,11 +5,25 @@ Accept: application/json
 
 ###
 
+// Should give 415
 POST {{collection_project_HostAddress}}/api/books
-Accept: application/json
+Content-Type: application/json
 
 {
   "id": 1
+}
+
+###
+
+POST {{collection_project_HostAddress}}/api/books
+Content-Type: application/json
+
+{
+  "Title": "1985",
+  "Author": "James Orvell",
+  "Isbn": "12345",
+  "CoverImagePath": "asd/",
+  "Format": "Paperback"
 }
 
 ###

@@ -1,13 +1,12 @@
+namespace Collection.Api.Features.Books;
 
-using Collection.Api.Features.Books;
-using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 
-public class BooksService : IBookService
+public class BookService : IBookService
 {
   private readonly AppDbContext _db;
   
-  public BooksService(AppDbContext db) { _db = db; }
+  public BookService(AppDbContext db) { _db = db; }
 
   public async Task<List<BookDto>> GetAllBooks()
   {
@@ -16,7 +15,7 @@ public class BooksService : IBookService
     return books;
   }
 
-  public async Task<BookDto?> GetBookById(Guid id)
+  public async Task<BookDto?> GetBookById(int id)
   {
     var book = await _db.Books.AsNoTracking().FirstOrDefaultAsync(b => b.Id == id);
     

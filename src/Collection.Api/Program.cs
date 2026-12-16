@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Collection.Api.Features.Books;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 
@@ -11,6 +12,8 @@ builder.Services.AddDbContext<AppDbContext>(options =>
   options.UseNpgsql(
     builder.Configuration.GetConnectionString("Default")
   ));
+
+builder.Services.AddScoped<IBookService, BookService>();
 
 var app = builder.Build();
 

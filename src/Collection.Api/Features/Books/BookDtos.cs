@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Collection.Api.Features.Books;
 public record BookDto(
-  Guid Id,
+  int Id,
   string Title,
   string? Author,
   string? Isbn,
@@ -14,7 +14,7 @@ public record BookDto(
 
 public record CreateBookRequest(
   // TODO: More will be added later
-  [property: Required] string Title, 
+  [Required] string Title, 
   string? Author,
   string? Isbn,
   DateTime? PublishedDate,

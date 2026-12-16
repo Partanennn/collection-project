@@ -1,7 +1,6 @@
-using System.Runtime.CompilerServices;
-using Collection.Api.Features.Books;
+namespace Collection.Api.Features.Books;
+
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 [ApiController]
 [Route("api/[controller]")]
@@ -18,8 +17,8 @@ public class BooksController : ControllerBase
     return Ok(books);
   }
 
-  [HttpGet("{id:Guid}")]
-  public async Task<ActionResult<BookDto>> GetById(Guid id)
+  [HttpGet("{id:int}")]
+  public async Task<ActionResult<BookDto>> GetById(int id)
   {
     var book = await _bookService.GetBookById(id);
     if (book is null) return NotFound();
