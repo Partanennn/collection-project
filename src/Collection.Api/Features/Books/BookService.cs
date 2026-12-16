@@ -7,11 +7,26 @@ public class BookService : IBookService
 {
   private readonly AppDbContext _db;
 
-  public BookService(AppDbContext db) { _db = db; }
+  public BookService(AppDbContext db)
+  {
+    _db = db;
+  }
 
   public async Task<List<BookDto>> GetAllBooks()
   {
-    var books = await _db.Books.AsNoTracking().Select(b => new BookDto(b.Id, b.Title, b.Author, b.Isbn, b.PublishedDate, b.CoverImagePath, b.Format, b.PurchaseDate)).ToListAsync();
+    var books = await _db
+        .Books.AsNoTracking()
+        .Select(b => new BookDto(
+            b.Id,
+            b.Title,
+            b.Author,
+            b.Isbn,
+            b.PublishedDate,
+            b.CoverImagePath,
+            b.Format,
+            b.PurchaseDate
+        ))
+        .ToListAsync();
 
     return books;
   }
@@ -20,51 +35,68 @@ public class BookService : IBookService
   {
     var book = await _db.Books.AsNoTracking().FirstOrDefaultAsync(b => b.Id == id);
 
-    if (book is null) return null;
+    if (book is null)
+      return null;
 
-    return new BookDto(book.Id, book.Title, book.Author, book.Isbn, book.PublishedDate, book.CoverImagePath, book.Format, book.PurchaseDate);
+    return new BookDto(
+        book.Id,
+        book.Title,
+        book.Author,
+        book.Isbn,
+        book.PublishedDate,
+        book.CoverImagePath,
+        book.Format,
+        book.PurchaseDate
+    );
   }
 
   public async Task<BookDto> CreateBook(CreateBookRequest newBook)
   {
-    var book = new Book
-    {
-      Title = newBook.Title,
-      Author = newBook.Author
-    };
+    var book = new Book { Title = newBook.Title, Author = newBook.Author };
 
     // TODO: Add book data fetch from 3rd party
     _db.Books.Add(book);
     await _db.SaveChangesAsync();
 
-    var dto = new BookDto(book.Id, book.Title, book.Author, book.Isbn, book.PublishedDate, book.CoverImagePath, book.Format, book.PurchaseDate);
+    var dto = new BookDto(
+        book.Id,
+        book.Title,
+        book.Author,
+        book.Isbn,
+        book.PublishedDate,
+        book.CoverImagePath,
+        book.Format,
+        book.PurchaseDate
+    );
     return dto;
   }
 
-  public async Task<BookDto?> UpdateBook(UpdateBookRequest book, int id)
+  public async Task<BookDto?> UpdateBook(int id, UpdateBookRequest book)
   {
     var bookToUpdate = await _db.Books.FindAsync(id);
-    if (bookToUpdate is null) return null;
+    if (bookToUpdate is null)
+      return null;
 
     _db.Entry(bookToUpdate).CurrentValues.SetValues(book);
     await _db.SaveChangesAsync();
 
     return new BookDto(
-      bookToUpdate.Id,
-      bookToUpdate.Title,
-      bookToUpdate.Author,
-      bookToUpdate.Isbn,
-      bookToUpdate.PublishedDate,
-      bookToUpdate.CoverImagePath,
-      bookToUpdate.Format,
-      bookToUpdate.PurchaseDate
+        bookToUpdate.Id,
+        bookToUpdate.Title,
+        bookToUpdate.Author,
+        bookToUpdate.Isbn,
+        bookToUpdate.PublishedDate,
+        bookToUpdate.CoverImagePath,
+        bookToUpdate.Format,
+        bookToUpdate.PurchaseDate
     );
   }
 
   public async Task<int?> DeleteBook(int id)
   {
     var book = await _db.Books.FindAsync(id);
-    if (book is null) return null;
+    if (book is null)
+      return null;
 
     _db.Remove(book);
     await _db.SaveChangesAsync();

@@ -4,10 +4,10 @@ using Microsoft.AspNetCore.Mvc;
 
 [ApiController]
 [Route("api/[controller]")]
-public class BooksController : ControllerBase
+public class BookController : ControllerBase
 {
   private readonly IBookService _bookService;
-  public BooksController(IBookService bookService) { _bookService = bookService; }
+  public BookController(IBookService bookService) { _bookService = bookService; }
 
   [HttpGet]
   public async Task<ActionResult<List<BookDto>>> GetAllBooks()
@@ -38,7 +38,7 @@ public class BooksController : ControllerBase
   [HttpPut]
   public async Task<ActionResult<BookDto>> UpdateBook(UpdateBookRequest book)
   {
-    var updatedBook = await _bookService.UpdateBook(book, book.Id);
+    var updatedBook = await _bookService.UpdateBook(book.Id, book);
     if (updatedBook is null) return NotFound();
 
     return Ok(updatedBook);

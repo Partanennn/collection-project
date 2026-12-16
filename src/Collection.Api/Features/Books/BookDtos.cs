@@ -1,5 +1,3 @@
-using System.ComponentModel.DataAnnotations;
-
 namespace Collection.Api.Features.Books;
 
 public record BookDto(
