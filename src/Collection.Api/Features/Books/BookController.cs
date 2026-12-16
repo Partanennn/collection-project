@@ -8,7 +8,7 @@ public class BooksController : ControllerBase
 {
   private readonly IBookService _bookService;
   public BooksController(IBookService bookService) { _bookService = bookService; }
-  
+
   [HttpGet]
   public async Task<ActionResult<List<BookDto>>> GetAllBooks()
   {
@@ -32,18 +32,24 @@ public class BooksController : ControllerBase
     var bookDto = await _bookService.CreateBook(newBook);
     if (bookDto is null) return NotFound();
 
-    return CreatedAtAction(nameof(GetById), new { id = bookDto.Id}, bookDto);
+    return CreatedAtAction(nameof(GetById), new { id = bookDto.Id }, bookDto);
   }
 
   [HttpPut]
-  public ActionResult<BookDto> UpdateBook(UpdateBookRequest book)
+  public async Task<ActionResult<BookDto>> UpdateBook(UpdateBookRequest book)
   {
-    throw new NotImplementedException();
+    var updatedBook = await _bookService.UpdateBook(book, book.Id);
+    if (updatedBook is null) return NotFound();
+
+    return Ok(updatedBook);
   }
 
-  [HttpDelete]
+  [HttpDelete("{id:int}")]
   public async Task<ActionResult> DeleteBook(int id)
   {
-    throw new NotImplementedException();
+    var bookId = await _bookService.DeleteBook(id);
+    if (bookId is null) return NotFound();
+
+    return NoContent();
   }
 }

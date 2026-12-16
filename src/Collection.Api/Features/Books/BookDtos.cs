@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 
 namespace Collection.Api.Features.Books;
+
 public record BookDto(
   int Id,
   string Title,
@@ -13,8 +14,7 @@ public record BookDto(
 );
 
 public record CreateBookRequest(
-  // TODO: More will be added later
-  [Required] string Title, 
+  string Title,
   string? Author,
   string? Isbn,
   DateTime? PublishedDate,
@@ -24,10 +24,14 @@ public record CreateBookRequest(
 );
 
 public record UpdateBookRequest(
+  int Id,
   string Title,
   string? Author,
   string? Isbn,
-  DateTime? PublishedDate
+  DateTime? PublishedDate,
+  string? CoverImagePath,
+  MediaFormat? Format,
+  DateTime? PurchaseDate
 );
 
 public record DeleteBookRequest(

@@ -5,7 +5,11 @@ Accept: application/json
 
 ###
 
-// Should give 415
+GET {{collection_project_HostAddress}}/api/books/1
+Accept: application/json
+
+###
+
 POST {{collection_project_HostAddress}}/api/books
 Content-Type: application/json
 
@@ -25,5 +29,9 @@ Content-Type: application/json
   "CoverImagePath": "asd/",
   "Format": "Paperback"
 }
+
+###
+
+DELETE {{collection_project_HostAddress}}/api/books/1
 
 ###
