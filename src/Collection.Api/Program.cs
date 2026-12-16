@@ -1,17 +1,39 @@
 using System.Text.Json.Serialization;
 using Collection.Api.Features.Books;
+using DotNetEnv;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using Scalar.AspNetCore;
 
+Env.TraversePath().Load();
+
 var builder = WebApplication.CreateBuilder(args);
+var cfg = builder.Configuration;
+
+string connectionString;
+if (!string.IsNullOrWhiteSpace(cfg["DB_NAME"]))
+{
+  connectionString = new NpgsqlConnectionStringBuilder
+  {
+    Host = cfg["DB_HOST"] ?? "localhost",
+    Port = int.Parse(cfg["DB_PORT"] ?? "5432"),
+    Database = cfg["DB_NAME"],
+    Username = cfg["DB_USER"],
+    Password = cfg["DB_PASSWORD"]
+  }.ConnectionString;
+}
+else
+{
+  connectionString = cfg.GetConnectionString("Default")
+    ?? throw new InvalidOperationException("No database configuration found");
+}
 
 builder.Services.AddControllers()
   .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddOpenApi();
 builder.Services.AddDbContext<AppDbContext>(options =>
-  options.UseNpgsql(
-    builder.Configuration.GetConnectionString("Default")
-  ));
+  options.UseNpgsql(connectionString)
+);
 
 builder.Services.AddScoped<IBookService, BookService>();
 

@@ -32,6 +32,20 @@ Content-Type: application/json
 
 ###
 
+PUT {{collection_project_HostAddress}}/api/books
+Content-Type: application/json
+
+{
+  "Id": "1",
+  "Title": "1985",
+  "Author": "James Orvelli",
+  "Isbn": "111111",
+  "CoverImagePath": "asd/kansikuva.jpg",
+  "Format": "Hardcover"
+}
+
+###
+
 DELETE {{collection_project_HostAddress}}/api/books/1
 
 ###
