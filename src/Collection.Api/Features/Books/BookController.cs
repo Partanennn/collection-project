@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using Collection.Api.Features.Books;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -6,41 +7,37 @@ using Microsoft.EntityFrameworkCore;
 [Route("api/[controller]")]
 public class BooksController : ControllerBase
 {
-  private readonly AppDbContext _db;
-
-  public BooksController(AppDbContext db) => _db = db;
-
-  [HttpPost]
-  public async Task<ActionResult<BookDto>> CreateBook(CreateBook newBook)
+  private readonly IBookService _bookService;
+  public BooksController(IBookService bookService) { _bookService = bookService; }
+  
+  [HttpGet]
+  public async Task<ActionResult<List<BookDto>>> GetAllBooks()
   {
-    var book = new Book
-    {
-      Title = newBook.Title,
-      Author = newBook.Author
-    };
+    var books = await _bookService.GetAllBooks();
 
-    // TODO: Add book data fetch from 3rd party
-    _db.Books.Add(book);
-    await _db.SaveChangesAsync();
-
-    var dto = new BookDto(book.Title, book.Author, book.Isbn,
-      book.PublishedDate, book.CoverImagePath, book.Format, book.PurchaseDate);
-    return CreatedAtAction(nameof(GetById), new { id = book.Id }, dto);
+    return Ok(books);
   }
 
   [HttpGet("{id:Guid}")]
   public async Task<ActionResult<BookDto>> GetById(Guid id)
   {
-    var book = await _db.Books.AsNoTracking().FirstOrDefaultAsync(b => b.Id == id);
-    if (book is null)
-    {
-      return Ok();
-    }
-    return new BookDto(book.Title, book.Author, book.Isbn, book.PublishedDate, book.CoverImagePath, book.Format, book.PurchaseDate);
+    var book = await _bookService.GetBookById(id);
+    if (book is null) return NotFound();
+
+    return Ok(book);
   }
 
   [HttpPost]
-  public ActionResult<BookDto> UpdateBook(UpdateBook book)
+  public async Task<ActionResult<BookDto>> CreateBook(CreateBookRequest newBook)
+  {
+    var bookDto = await _bookService.CreateBook(newBook);
+    if (bookDto is null) return NotFound();
+
+    return CreatedAtAction(nameof(GetById), new { id = bookDto.Id}, bookDto);
+  }
+
+  [HttpPut]
+  public ActionResult<BookDto> UpdateBook(UpdateBookRequest book)
   {
     throw new NotImplementedException();
   }
@@ -48,11 +45,6 @@ public class BooksController : ControllerBase
   [HttpDelete]
   public async Task<ActionResult> DeleteBook(int id)
   {
-    var book = await _db.Books.FindAsync(id);
-    if (book is null) return NotFound();
-
-    _db.Books.Remove(book);
-    await _db.SaveChangesAsync();
-    return NoContent();
+    throw new NotImplementedException();
   }
 }
