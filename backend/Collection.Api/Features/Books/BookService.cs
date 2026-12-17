@@ -1,6 +1,5 @@
 namespace Collection.Api.Features.Books;
 
-using System.Net.Http.Headers;
 using Microsoft.EntityFrameworkCore;
 
 public class BookService : IBookService
@@ -16,6 +15,7 @@ public class BookService : IBookService
   {
     var books = await _db
       .Books.AsNoTracking()
+      .OrderBy(b => b.Id)
       .Select(b => new BookDto(
         b.Id,
         b.Title,
@@ -67,7 +67,7 @@ public class BookService : IBookService
     await _db.Books.AddAsync(book);
     await _db.SaveChangesAsync();
 
-    var dto = new BookDto(
+    return new BookDto(
       book.Id,
       book.Title,
       book.Author,
@@ -77,7 +77,6 @@ public class BookService : IBookService
       book.Format,
       book.PurchaseDate
     );
-    return dto;
   }
 
   public async Task<BookDto?> UpdateBook(int id, UpdateBookRequest book)

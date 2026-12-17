@@ -24,40 +24,37 @@ public class MovieController : ControllerBase
   [HttpGet("{id:int}")]
   public async Task<ActionResult<MovieDto>> GetMoviebyId(int id)
   {
-    var movie = await _movieService.GetMovieById(id);
+    var movieDto = await _movieService.GetMovieById(id);
 
-    if (movie is null)
+    if (movieDto is null)
       return NotFound();
 
-    return Ok(movie);
+    return Ok(movieDto);
   }
 
   [HttpPost]
   public async Task<ActionResult<MovieDto>> CreateMovie(CreateMovieRequest newMovie)
   {
-    var movie = await _movieService.CreateMovie(newMovie);
+    var movieDto = await _movieService.CreateMovie(newMovie);
 
-    return Ok(movie);
+    return Ok(movieDto);
   }
 
   [HttpPut]
-  public async Task<ActionResult<MovieDto>> UpdateMovie(
-    int id,
-    UpdateMovieRequest movieToUpdate
-  )
+  public async Task<ActionResult<MovieDto>> UpdateMovie(UpdateMovieRequest movieToUpdate)
   {
-    var movie = await _movieService.UpdateMovie(id, movieToUpdate);
+    var movieDto = await _movieService.UpdateMovie(movieToUpdate.Id, movieToUpdate);
 
-    if (movie is null)
+    if (movieDto is null)
       return NotFound();
 
-    return Ok(movie);
+    return Ok(movieDto);
   }
 
   [HttpDelete]
-  public async Task<ActionResult<int>> DeleteMove(int id)
+  public async Task<ActionResult<int>> DeleteMove(DeleteMovieRequest request)
   {
-    var movieId = await _movieService.DeleteMovie(id);
+    var movieId = await _movieService.DeleteMovie(request.Id);
 
     if (movieId is null)
       return NotFound();

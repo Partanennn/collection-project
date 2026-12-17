@@ -24,19 +24,17 @@ public class BookController : ControllerBase
   [HttpGet("{id:int}")]
   public async Task<ActionResult<BookDto>> GetById(int id)
   {
-    var book = await _bookService.GetBookById(id);
-    if (book is null)
+    var bookDto = await _bookService.GetBookById(id);
+    if (bookDto is null)
       return NotFound();
 
-    return Ok(book);
+    return Ok(bookDto);
   }
 
   [HttpPost]
   public async Task<ActionResult<BookDto>> CreateBook(CreateBookRequest newBook)
   {
     var bookDto = await _bookService.CreateBook(newBook);
-    if (bookDto is null)
-      return NotFound();
 
     return CreatedAtAction(nameof(GetById), new { id = bookDto.Id }, bookDto);
   }
@@ -44,17 +42,17 @@ public class BookController : ControllerBase
   [HttpPut]
   public async Task<ActionResult<BookDto>> UpdateBook(UpdateBookRequest book)
   {
-    var updatedBook = await _bookService.UpdateBook(book.Id, book);
-    if (updatedBook is null)
+    var bookDto = await _bookService.UpdateBook(book.Id, book);
+    if (bookDto is null)
       return NotFound();
 
-    return Ok(updatedBook);
+    return Ok(bookDto);
   }
 
-  [HttpDelete("{id:int}")]
-  public async Task<ActionResult> DeleteBook(int id)
+  [HttpDelete]
+  public async Task<ActionResult> DeleteBook(DeleteBookRequest request)
   {
-    var bookId = await _bookService.DeleteBook(id);
+    var bookId = await _bookService.DeleteBook(request.Id);
     if (bookId is null)
       return NotFound();
 

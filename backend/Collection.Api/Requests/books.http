@@ -5,7 +5,7 @@ Accept: application/json
 
 ###
 
-GET {{collection_project_HostAddress}}1
+GET {{collection_project_HostAddress}}/2
 Accept: application/json
 
 ###
@@ -35,7 +35,7 @@ PUT {{collection_project_HostAddress}}
 Content-Type: application/json
 
 {
-  "Id": "2",
+  "Id": "4",
   "Title": "1985",
   "Author": "James Orvelli",
   "Isbn": "111111",
@@ -45,6 +45,11 @@ Content-Type: application/json
 
 ###
 
-DELETE {{collection_project_HostAddress}}/3
+DELETE {{collection_project_HostAddress}}
+Content-Type: application/json
+
+{
+  "Id": "2"
+}
 
 ###

@@ -15,6 +15,7 @@ public class MovieService : IMovieService
   {
     var movies = await _db
       .Movies.AsNoTracking()
+      .OrderBy(m => m.Id)
       .Select(m => new MovieDto(
         m.Id,
         m.Title,
@@ -87,26 +88,26 @@ public class MovieService : IMovieService
     return dto;
   }
 
-  public async Task<MovieDto?> UpdateMovie(int id, UpdateMovieRequest movie)
+  public async Task<MovieDto?> UpdateMovie(int id, UpdateMovieRequest movieToUpdate)
   {
-    var movieToUpdate = await _db.Movies.FindAsync(id);
-    if (movieToUpdate is null)
+    var movie = await _db.Movies.FindAsync(id);
+    if (movie is null)
       return null;
 
-    _db.Entry(movieToUpdate).CurrentValues.SetValues(movie);
+    _db.Movies.Entry(movie).CurrentValues.SetValues(movieToUpdate);
     await _db.SaveChangesAsync();
 
     return new MovieDto(
-      movieToUpdate.Id,
-      movieToUpdate.Title,
-      movieToUpdate.Director,
-      movieToUpdate.Imdb,
-      movieToUpdate.ReleaseDate,
-      movieToUpdate.Runtime_minutes,
-      movieToUpdate.Tag_line,
-      movieToUpdate.CoverImagePath,
-      movieToUpdate.Format,
-      movieToUpdate.PurchaseDate
+      movie.Id,
+      movie.Title,
+      movie.Director,
+      movie.Imdb,
+      movie.ReleaseDate,
+      movie.Runtime_minutes,
+      movie.Tag_line,
+      movie.CoverImagePath,
+      movie.Format,
+      movie.PurchaseDate
     );
   }
 

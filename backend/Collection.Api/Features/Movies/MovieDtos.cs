@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace Collection.Api.Features.Movies;
 
 public record MovieDto(
@@ -14,7 +16,7 @@ public record MovieDto(
 );
 
 public record CreateMovieRequest(
-  string Title,
+  [Required] string Title,
   string? Director,
   string? Imdb,
   DateTime? ReleaseDate,
@@ -26,8 +28,8 @@ public record CreateMovieRequest(
 );
 
 public record UpdateMovieRequest(
-  int Id,
-  string Title,
+  [Required] int Id,
+  [Required] string Title,
   string? Director,
   string? Imdb,
   DateTime? ReleaseDate,
@@ -38,4 +40,4 @@ public record UpdateMovieRequest(
   DateTime? PurchaseDate
 );
 
-public record DeleteMovie(int Id);
+public record DeleteMovieRequest([Required] int Id);

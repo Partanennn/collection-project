@@ -23,10 +23,11 @@ POST {{collection_project_HostAddress}}
 Content-Type: application/json
 
 {
-  "Title": "Ketä",
-  "Author": "James Orvell",
+  "Title": "Harry Potter ja Viisasten Kivi",
+  "Author": "J.K.Rowling",
   "Isbn": "12345",
-  "CoverImagePath": "asd/"
+  "CoverImagePath": "Potter/ViisastenKivi.png",
+  "Runtime_minutes": 147
 }
 
 ###
@@ -35,16 +36,22 @@ PUT {{collection_project_HostAddress}}
 Content-Type: application/json
 
 {
-  "Id": "2",
-  "Title": "1985",
-  "Author": "James Orvelli",
+  "Id": 8,
+  "Title": "Harry Potter ja Salaisuuksien Kammio",
+  "Author": "J.K.Rowling",
   "Isbn": "111111",
-  "CoverImagePath": "asd/kansikuva.jpg",
-  "Format": "Hardcover"
+  "CoverImagePath": "Potter/SalaisuuksienKammio.jpg",
+  "Format": "Dvd",
+  "Runtime_minutes": 161
 }
 
 ###
 
-DELETE {{collection_project_HostAddress}}/3
+DELETE {{collection_project_HostAddress}}
+Content-Type: application/json
+
+{
+  "Id": 8
+}
 
 ###
