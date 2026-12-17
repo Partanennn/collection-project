@@ -16,11 +16,11 @@ if (!string.IsNullOrWhiteSpace(cfg["DB_NAME"]))
 {
   connectionString = new NpgsqlConnectionStringBuilder
   {
-    Host = cfg["DB_HOST"] ?? "localhost",
+    Host = cfg["DB_HOST"],
     Port = int.Parse(cfg["DB_PORT"] ?? "5432"),
     Database = cfg["DB_NAME"],
     Username = cfg["DB_USER"],
-    Password = cfg["DB_PASSWORD"]
+    Password = cfg["DB_PASSWORD"],
   }.ConnectionString;
 }
 else
@@ -29,8 +29,11 @@ else
     ?? throw new InvalidOperationException("No database configuration found");
 }
 
-builder.Services.AddControllers()
-  .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+builder
+  .Services.AddControllers()
+  .AddJsonOptions(o =>
+    o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter())
+  );
 builder.Services.AddOpenApi();
 builder.Services.AddDbContext<AppDbContext>(options =>
   options.UseNpgsql(connectionString)

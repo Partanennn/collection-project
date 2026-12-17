@@ -1,16 +1,16 @@
 @collection_project_HostAddress = http://localhost:5183
 
-GET {{collection_project_HostAddress}}/api/books
+GET {{collection_project_HostAddress}}/api/book
 Accept: application/json
 
 ###
 
-GET {{collection_project_HostAddress}}/api/books/1
+GET {{collection_project_HostAddress}}/api/book/1
 Accept: application/json
 
 ###
 
-POST {{collection_project_HostAddress}}/api/books
+POST {{collection_project_HostAddress}}/api/book
 Content-Type: application/json
 
 {
@@ -19,7 +19,7 @@ Content-Type: application/json
 
 ###
 
-POST {{collection_project_HostAddress}}/api/books
+POST {{collection_project_HostAddress}}/api/book
 Content-Type: application/json
 
 {
@@ -32,11 +32,11 @@ Content-Type: application/json
 
 ###
 
-PUT {{collection_project_HostAddress}}/api/books
+PUT {{collection_project_HostAddress}}/api/book
 Content-Type: application/json
 
 {
-  "Id": "1",
+  "Id": "2",
   "Title": "1985",
   "Author": "James Orvelli",
   "Isbn": "111111",
@@ -46,6 +46,6 @@ Content-Type: application/json
 
 ###
 
-DELETE {{collection_project_HostAddress}}/api/books/1
+DELETE {{collection_project_HostAddress}}/api/book/3
 
 ###
