@@ -8,4 +8,5 @@ public class User : MetaData
   public string? Username { get; set; }
 
   public Role Role { get; set; } = Role.User;
+  public string? Email { get; set; } = string.Empty;
 }

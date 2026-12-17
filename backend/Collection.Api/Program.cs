@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using Collection.Api.Features.Books;
 using Collection.Api.Features.Movies;
+using Collection.Api.Features.Users;
 using DotNetEnv;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
@@ -41,6 +42,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 builder.Services.AddScoped<IBookService, BookService>();
 builder.Services.AddScoped<IMovieService, MovieService>();
+builder.Services.AddScoped<IUserService, UserService>();
 
 var app = builder.Build();
 
