@@ -32,6 +32,4 @@ public record UpdateBookRequest(
   DateTime? PurchaseDate
 );
 
-public record DeleteBookRequest(
-  int Id
-);
+public record DeleteBookRequest(int Id);

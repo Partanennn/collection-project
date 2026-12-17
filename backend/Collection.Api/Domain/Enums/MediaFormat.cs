@@ -6,5 +6,5 @@ public enum MediaFormat
   Dvd,
   BluRay,
   UltraHD,
-  Digital
+  Digital,
 }

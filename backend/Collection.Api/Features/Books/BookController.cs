@@ -7,7 +7,11 @@ using Microsoft.AspNetCore.Mvc;
 public class BookController : ControllerBase
 {
   private readonly IBookService _bookService;
-  public BookController(IBookService bookService) { _bookService = bookService; }
+
+  public BookController(IBookService bookService)
+  {
+    _bookService = bookService;
+  }
 
   [HttpGet]
   public async Task<ActionResult<List<BookDto>>> GetAllBooks()
@@ -21,7 +25,8 @@ public class BookController : ControllerBase
   public async Task<ActionResult<BookDto>> GetById(int id)
   {
     var book = await _bookService.GetBookById(id);
-    if (book is null) return NotFound();
+    if (book is null)
+      return NotFound();
 
     return Ok(book);
   }
@@ -30,7 +35,8 @@ public class BookController : ControllerBase
   public async Task<ActionResult<BookDto>> CreateBook(CreateBookRequest newBook)
   {
     var bookDto = await _bookService.CreateBook(newBook);
-    if (bookDto is null) return NotFound();
+    if (bookDto is null)
+      return NotFound();
 
     return CreatedAtAction(nameof(GetById), new { id = bookDto.Id }, bookDto);
   }
@@ -39,7 +45,8 @@ public class BookController : ControllerBase
   public async Task<ActionResult<BookDto>> UpdateBook(UpdateBookRequest book)
   {
     var updatedBook = await _bookService.UpdateBook(book.Id, book);
-    if (updatedBook is null) return NotFound();
+    if (updatedBook is null)
+      return NotFound();
 
     return Ok(updatedBook);
   }
@@ -48,7 +55,8 @@ public class BookController : ControllerBase
   public async Task<ActionResult> DeleteBook(int id)
   {
     var bookId = await _bookService.DeleteBook(id);
-    if (bookId is null) return NotFound();
+    if (bookId is null)
+      return NotFound();
 
     return NoContent();
   }
