@@ -30,13 +30,33 @@ Error handling, CORS etc.
 
 ## docker-compose.yml
 
-Postgres for local development. Commands:
-Start docker:
-`docker compose up -d`
+The API and PostgreSQL run on an isolated Docker network. Containers use the
+service name `db` for discovery.
+
+Development host ports are defined in `docker-compose.override.yml`, which
+Docker Compose automatically applies:
+- API: `localhost:${API_PORT:-8080}`
+- PostgreSQL: `localhost:${DB_PORT:-5432}`
+
+The base `docker-compose.yml` does not publish ports. To run without development
+overrides:
+`docker compose -f docker-compose.yml up --build -d`
+
+Copy the environment template and set strong values:
+`cp .env.example .env`
+
+Start the API and database:
+`docker compose up --build -d`
+
+Open the API at `http://localhost:8080` (or the value of `API_PORT`). The API
+automatically applies EF Core migrations at startup.
+
+Stop the containers:
+`docker compose down`
 
 ## Migration
 
 `dotnet ef migrations add {Name} --project src/Collection.Api --output-dir Data/Migrations`
 
-Update Database:
+## Update Database
 `dotnet ef database update --project src/Collection.Api`
