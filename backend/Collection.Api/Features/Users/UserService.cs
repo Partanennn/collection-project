@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Collection.Api.Features.Books;
+using Collection.Api.Features.Movies;
 
 namespace Collection.Api.Features.Users;
 
@@ -72,5 +74,167 @@ public class UserService : IUserService
     await _db.SaveChangesAsync();
 
     return user.Id;
+  }
+
+  public async Task<List<BookDto>> GetUserBooks(int userId)
+  {
+    return await _db.UserBooks
+      .AsNoTracking()
+      .Where(ub => ub.UserId == userId)
+      .Select(ub => new BookDto(
+        ub.Book.Id,
+        ub.Book.Title,
+        ub.Book.Author,
+        ub.Book.Isbn,
+        ub.Book.PublishedDate,
+        ub.CoverImagePath ?? ub.Book.CoverImagePath,
+        ub.Book.Format,
+        ub.PurchaseDate
+      ))
+      .ToListAsync();
+  }
+
+  public async Task<List<MovieDto>> GetUserMovies(int userId)
+  {
+    return await _db.UserMovies
+      .AsNoTracking()
+      .Where(um => um.UserId == userId)
+      .Select(um => new MovieDto(
+        um.Movie.Id,
+        um.Movie.Title,
+        um.Movie.Director,
+        um.Movie.Imdb,
+        um.Movie.ReleaseDate,
+        um.Movie.Runtime_minutes,
+        um.Movie.Tag_line,
+        um.CoverImagePath ?? um.Movie.CoverImagePath,
+        um.Movie.Format,
+        um.PurchaseDate
+      ))
+      .ToListAsync();
+  }
+
+  public async Task<bool> AddBookToUser(
+    int userId,
+    int bookId,
+    DateTime? purchaseDate,
+    string? coverImagePath
+  )
+  {
+    if (!await _db.Users.AnyAsync(u => u.Id == userId)
+      || !await _db.Books.AnyAsync(b => b.Id == bookId))
+      return false;
+
+    var existing = await _db.UserBooks
+      .FirstOrDefaultAsync(ub => ub.UserId == userId && ub.BookId == bookId);
+    if (existing is not null)
+    {
+      existing.PurchaseDate = purchaseDate;
+      existing.CoverImagePath = coverImagePath;
+      await _db.SaveChangesAsync();
+      return true;
+    }
+
+    _db.UserBooks.Add(new UserBook
+    {
+      UserId = userId,
+      BookId = bookId,
+      PurchaseDate = purchaseDate,
+      CoverImagePath = coverImagePath,
+    });
+    await _db.SaveChangesAsync();
+    return true;
+  }
+
+  public async Task<bool> UpdateUserBook(
+    int userId,
+    int bookId,
+    DateTime? purchaseDate,
+    string? coverImagePath
+  )
+  {
+    var ownership = await _db.UserBooks
+      .FirstOrDefaultAsync(ub => ub.UserId == userId && ub.BookId == bookId);
+    if (ownership is null)
+      return false;
+
+    ownership.PurchaseDate = purchaseDate;
+    ownership.CoverImagePath = coverImagePath;
+    await _db.SaveChangesAsync();
+    return true;
+  }
+
+  public async Task<bool> RemoveBookFromUser(int userId, int bookId)
+  {
+    var ownership = await _db.UserBooks
+      .FirstOrDefaultAsync(ub => ub.UserId == userId && ub.BookId == bookId);
+    if (ownership is null)
+      return false;
+
+    _db.UserBooks.Remove(ownership);
+    await _db.SaveChangesAsync();
+    return true;
+  }
+
+  public async Task<bool> AddMovieToUser(
+    int userId,
+    int movieId,
+    DateTime? purchaseDate,
+    string? coverImagePath
+  )
+  {
+    if (!await _db.Users.AnyAsync(u => u.Id == userId)
+      || !await _db.Movies.AnyAsync(m => m.Id == movieId))
+      return false;
+
+    var existing = await _db.UserMovies
+      .FirstOrDefaultAsync(um => um.UserId == userId && um.MovieId == movieId);
+    if (existing is not null)
+    {
+      existing.PurchaseDate = purchaseDate;
+      existing.CoverImagePath = coverImagePath;
+      await _db.SaveChangesAsync();
+      return true;
+    }
+
+    _db.UserMovies.Add(new UserMovie
+    {
+      UserId = userId,
+      MovieId = movieId,
+      PurchaseDate = purchaseDate,
+      CoverImagePath = coverImagePath,
+    });
+    await _db.SaveChangesAsync();
+    return true;
+  }
+
+  public async Task<bool> UpdateUserMovie(
+    int userId,
+    int movieId,
+    DateTime? purchaseDate,
+    string? coverImagePath
+  )
+  {
+    var ownership = await _db.UserMovies
+      .FirstOrDefaultAsync(um => um.UserId == userId && um.MovieId == movieId);
+    if (ownership is null)
+      return false;
+
+    ownership.PurchaseDate = purchaseDate;
+    ownership.CoverImagePath = coverImagePath;
+    await _db.SaveChangesAsync();
+    return true;
+  }
+
+  public async Task<bool> RemoveMovieFromUser(int userId, int movieId)
+  {
+    var ownership = await _db.UserMovies
+      .FirstOrDefaultAsync(um => um.UserId == userId && um.MovieId == movieId);
+    if (ownership is null)
+      return false;
+
+    _db.UserMovies.Remove(ownership);
+    await _db.SaveChangesAsync();
+    return true;
   }
 }

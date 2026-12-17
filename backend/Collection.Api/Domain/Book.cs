@@ -17,4 +17,6 @@ public class Book : MetaData
   public MediaFormat Format { get; set; } = MediaFormat.Hardcover;
 
   public DateTime? PurchaseDate { get; set; }
+
+  public ICollection<UserBook> UserBooks { get; set; } = new List<UserBook>();
 }

@@ -60,7 +60,7 @@ public class MovieService : IMovieService
     {
       Title = newMovie.Title,
       Director = newMovie.Director,
-      Imdb = newMovie.Imdb,
+      Imdb = NormalizeImdb(newMovie.Imdb),
       ReleaseDate = newMovie.ReleaseDate,
       Runtime_minutes = newMovie.Runtime_minutes ?? 0,
       Tag_line = newMovie.Tag_line,
@@ -95,6 +95,7 @@ public class MovieService : IMovieService
       return null;
 
     _db.Movies.Entry(movie).CurrentValues.SetValues(movieToUpdate);
+    movie.Imdb = NormalizeImdb(movieToUpdate.Imdb);
     await _db.SaveChangesAsync();
 
     return new MovieDto(
@@ -121,5 +122,10 @@ public class MovieService : IMovieService
     await _db.SaveChangesAsync();
 
     return movie.Id;
+  }
+
+  private static string? NormalizeImdb(string? imdb)
+  {
+    return string.IsNullOrWhiteSpace(imdb) ? null : imdb.Trim().ToUpperInvariant();
   }
 }

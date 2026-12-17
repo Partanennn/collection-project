@@ -56,7 +56,7 @@ public class BookService : IBookService
     {
       Title = newBook.Title,
       Author = newBook.Author,
-      Isbn = newBook.Isbn,
+      Isbn = NormalizeIsbn(newBook.Isbn),
       PublishedDate = newBook.PublishedDate,
       CoverImagePath = newBook.CoverImagePath,
       Format = newBook.Format ?? MediaFormat.Hardcover,
@@ -86,6 +86,7 @@ public class BookService : IBookService
       return null;
 
     _db.Entry(bookToUpdate).CurrentValues.SetValues(book);
+    bookToUpdate.Isbn = NormalizeIsbn(book.Isbn);
     await _db.SaveChangesAsync();
 
     return new BookDto(
@@ -110,5 +111,13 @@ public class BookService : IBookService
     await _db.SaveChangesAsync();
 
     return book.Id;
+  }
+
+  private static string? NormalizeIsbn(string? isbn)
+  {
+    if (string.IsNullOrWhiteSpace(isbn))
+      return null;
+
+    return new string(isbn.Where(char.IsLetterOrDigit).ToArray()).ToUpperInvariant();
   }
 }

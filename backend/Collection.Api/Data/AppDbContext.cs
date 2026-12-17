@@ -8,6 +8,8 @@ public class AppDbContext : DbContext
   public DbSet<Book> Books => Set<Book>();
   public DbSet<Movie> Movies => Set<Movie>();
   public DbSet<User> Users => Set<User>();
+  public DbSet<UserBook> UserBooks => Set<UserBook>();
+  public DbSet<UserMovie> UserMovies => Set<UserMovie>();
 
   protected override void OnModelCreating(ModelBuilder modelBuilder)
   {

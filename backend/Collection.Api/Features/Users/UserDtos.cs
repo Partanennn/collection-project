@@ -20,3 +20,19 @@ public record UpdateUserRequest(
 );
 
 public record DeleteUserRequest([Required] int Id);
+
+public record AddUserBookRequest(
+  [Required] int BookId,
+  DateTime? PurchaseDate,
+  string? CoverImagePath
+);
+
+public record UpdateUserBookRequest(DateTime? PurchaseDate, string? CoverImagePath);
+
+public record AddUserMovieRequest(
+  [Required] int MovieId,
+  DateTime? PurchaseDate,
+  string? CoverImagePath
+);
+
+public record UpdateUserMovieRequest(DateTime? PurchaseDate, string? CoverImagePath);

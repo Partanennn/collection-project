@@ -7,7 +7,7 @@ public class Movie : MetaData
 
   public string? Director { get; set; }
 
-  public string? Imdb { get; set; } = string.Empty;
+  public string? Imdb { get; set; }
 
   public DateTime? ReleaseDate { get; set; }
 
@@ -21,4 +21,6 @@ public class Movie : MetaData
   public MediaFormat Format { get; set; } = MediaFormat.Dvd;
 
   public DateTime? PurchaseDate { get; set; }
+
+  public ICollection<UserMovie> UserMovies { get; set; } = new List<UserMovie>();
 }

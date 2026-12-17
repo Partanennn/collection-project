@@ -25,7 +25,7 @@ Content-Type: application/json
 {
   "Title": "Harry Potter ja Viisasten Kivi",
   "Author": "J.K.Rowling",
-  "Isbn": "12345",
+  "Imdb": "12345",
   "CoverImagePath": "Potter/ViisastenKivi.png",
   "Runtime_minutes": 147
 }
@@ -39,7 +39,7 @@ Content-Type: application/json
   "Id": 8,
   "Title": "Harry Potter ja Salaisuuksien Kammio",
   "Author": "J.K.Rowling",
-  "Isbn": "111111",
+  "Imdb": "111111",
   "CoverImagePath": "Potter/SalaisuuksienKammio.jpg",
   "Format": "Dvd",
   "Runtime_minutes": 161

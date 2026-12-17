@@ -15,7 +15,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261217150045_AddUsers";
+    public override string LastMigrationId => "20261217195355_AddUserCoverImagePaths";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -51,7 +51,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("integer");
 
                 b.Property<string>("Isbn")
-                    .HasColumnType("text");
+                    .HasMaxLength(30)
+                    .HasColumnType("character varying(30)");
 
                 b.Property<string>("LastUpdatedBy")
                     .IsRequired()
@@ -71,6 +72,10 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("timestamp with time zone");
 
                 b.HasKey("Id");
+
+                b.HasIndex("Isbn", "Format")
+                    .IsUnique()
+                    .HasFilter("\"Isbn\" IS NOT NULL AND \"Isbn\" <> ''");
 
                 b.ToTable("Books");
             });
@@ -100,7 +105,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("integer");
 
                 b.Property<string>("Imdb")
-                    .HasColumnType("text");
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
 
                 b.Property<string>("LastUpdatedBy")
                     .IsRequired()
@@ -126,6 +132,10 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("timestamp with time zone");
 
                 b.HasKey("Id");
+
+                b.HasIndex("Imdb", "Format")
+                    .IsUnique()
+                    .HasFilter("\"Imdb\" IS NOT NULL AND \"Imdb\" <> ''");
 
                 b.ToTable("Movies");
             });
@@ -168,6 +178,109 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.ToTable("Users");
+            });
+
+        modelBuilder.Entity("UserBook", b =>
+            {
+                b.Property<int>("UserId")
+                    .HasColumnType("integer");
+
+                b.Property<int>("BookId")
+                    .HasColumnType("integer");
+
+                b.Property<string>("CoverImagePath")
+                    .HasColumnType("text");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTime?>("PurchaseDate")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("UserId", "BookId");
+
+                b.HasIndex("BookId");
+
+                b.ToTable("UserBooks");
+            });
+
+        modelBuilder.Entity("UserMovie", b =>
+            {
+                b.Property<int>("UserId")
+                    .HasColumnType("integer");
+
+                b.Property<int>("MovieId")
+                    .HasColumnType("integer");
+
+                b.Property<string>("CoverImagePath")
+                    .HasColumnType("text");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTime?>("PurchaseDate")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("UserId", "MovieId");
+
+                b.HasIndex("MovieId");
+
+                b.ToTable("UserMovies");
+            });
+
+        modelBuilder.Entity("UserBook", b =>
+            {
+                b.HasOne("Book", "Book")
+                    .WithMany("UserBooks")
+                    .HasForeignKey("BookId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("User", "User")
+                    .WithMany("UserBooks")
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Book");
+
+                b.Navigation("User");
+            });
+
+        modelBuilder.Entity("UserMovie", b =>
+            {
+                b.HasOne("Movie", "Movie")
+                    .WithMany("UserMovies")
+                    .HasForeignKey("MovieId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("User", "User")
+                    .WithMany("UserMovies")
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Movie");
+
+                b.Navigation("User");
+            });
+
+        modelBuilder.Entity("Book", b =>
+            {
+                b.Navigation("UserBooks");
+            });
+
+        modelBuilder.Entity("Movie", b =>
+            {
+                b.Navigation("UserMovies");
+            });
+
+        modelBuilder.Entity("User", b =>
+            {
+                b.Navigation("UserBooks");
+
+                b.Navigation("UserMovies");
             });
 #pragma warning restore 612, 618
     }

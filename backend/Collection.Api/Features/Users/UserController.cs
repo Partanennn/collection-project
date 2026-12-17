@@ -61,4 +61,112 @@ public class UserController : ControllerBase
 
     return NoContent();
   }
+
+  [HttpGet("{id:int}/books")]
+  public async Task<ActionResult<List<Books.BookDto>>> GetUserBooks(int id)
+  {
+    if (await _userService.GetUserById(id) is null)
+      return NotFound();
+
+    return Ok(await _userService.GetUserBooks(id));
+  }
+
+  [HttpPost("{id:int}/books")]
+  public async Task<IActionResult> AddBook(int id, AddUserBookRequest request)
+  {
+    if (
+      !await _userService.AddBookToUser(
+        id,
+        request.BookId,
+        request.PurchaseDate,
+        request.CoverImagePath
+      )
+    )
+      return NotFound();
+
+    return NoContent();
+  }
+
+  [HttpPut("{id:int}/books/{bookId:int}")]
+  public async Task<IActionResult> UpdateBook(
+    int id,
+    int bookId,
+    UpdateUserBookRequest request
+  )
+  {
+    if (
+      !await _userService.UpdateUserBook(
+        id,
+        bookId,
+        request.PurchaseDate,
+        request.CoverImagePath
+      )
+    )
+      return NotFound();
+
+    return NoContent();
+  }
+
+  [HttpDelete("{id:int}/books/{bookId:int}")]
+  public async Task<IActionResult> RemoveBook(int id, int bookId)
+  {
+    if (!await _userService.RemoveBookFromUser(id, bookId))
+      return NotFound();
+
+    return NoContent();
+  }
+
+  [HttpGet("{id:int}/movies")]
+  public async Task<ActionResult<List<Movies.MovieDto>>> GetUserMovies(int id)
+  {
+    if (await _userService.GetUserById(id) is null)
+      return NotFound();
+
+    return Ok(await _userService.GetUserMovies(id));
+  }
+
+  [HttpPost("{id:int}/movies")]
+  public async Task<IActionResult> AddMovie(int id, AddUserMovieRequest request)
+  {
+    if (
+      !await _userService.AddMovieToUser(
+        id,
+        request.MovieId,
+        request.PurchaseDate,
+        request.CoverImagePath
+      )
+    )
+      return NotFound();
+
+    return NoContent();
+  }
+
+  [HttpPut("{id:int}/movies/{movieId:int}")]
+  public async Task<IActionResult> UpdateMovie(
+    int id,
+    int movieId,
+    UpdateUserMovieRequest request
+  )
+  {
+    if (
+      !await _userService.UpdateUserMovie(
+        id,
+        movieId,
+        request.PurchaseDate,
+        request.CoverImagePath
+      )
+    )
+      return NotFound();
+
+    return NoContent();
+  }
+
+  [HttpDelete("{id:int}/movies/{movieId:int}")]
+  public async Task<IActionResult> RemoveMovie(int id, int movieId)
+  {
+    if (!await _userService.RemoveMovieFromUser(id, movieId))
+      return NotFound();
+
+    return NoContent();
+  }
 }

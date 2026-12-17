@@ -9,4 +9,7 @@ public class User : MetaData
 
   public Role Role { get; set; } = Role.User;
   public string? Email { get; set; } = string.Empty;
+
+  public ICollection<UserBook> UserBooks { get; set; } = new List<UserBook>();
+  public ICollection<UserMovie> UserMovies { get; set; } = new List<UserMovie>();
 }
