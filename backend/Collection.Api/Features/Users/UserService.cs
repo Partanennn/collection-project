@@ -1,8 +1,8 @@
+using Collection.Api.Features.Books;
+using Collection.Api.Features.Movies;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Collection.Api.Features.Books;
-using Collection.Api.Features.Movies;
 
 namespace Collection.Api.Features.Users;
 
@@ -20,7 +20,7 @@ public class UserService : IUserService
     var users = await _db
       .Users.AsNoTracking()
       .OrderBy(u => u.Id)
-      .Select(u => new UserDto(u.Id, u.Name, u.Username, u.Role, u.Email))
+      .Select(u => new UserDto(u.Id, u.Name, u.UserName, u.Role, u.Email))
       .ToListAsync();
 
     return users;
@@ -33,7 +33,7 @@ public class UserService : IUserService
     if (user is null)
       return null;
 
-    return new UserDto(user.Id, user.Name, user.Username, user.Role, user.Email);
+    return new UserDto(user.Id, user.Name, user.UserName, user.Role, user.Email);
   }
 
   public async Task<UserDto> CreateUser(CreateUserRequest newUser)
@@ -41,7 +41,7 @@ public class UserService : IUserService
     var user = new User
     {
       Name = newUser.Name,
-      Username = newUser.Username,
+      UserName = newUser.Username,
       Role = newUser.Role,
       Email = newUser.Email,
     };
@@ -49,7 +49,7 @@ public class UserService : IUserService
     await _db.Users.AddAsync(user);
     await _db.SaveChangesAsync();
 
-    return new UserDto(user.Id, user.Name, user.Username, user.Role, user.Email);
+    return new UserDto(user.Id, user.Name, user.UserName, user.Role, user.Email);
   }
 
   public async Task<UserDto?> UpdateUser(int id, UpdateUserRequest userToUpdate)
@@ -58,10 +58,14 @@ public class UserService : IUserService
     if (user is null)
       return null;
 
-    _db.Users.Entry(user).CurrentValues.SetValues(userToUpdate);
+    user.Name = userToUpdate.Name;
+    user.UserName = userToUpdate.Username;
+    user.Role = userToUpdate.Role;
+    user.Email = userToUpdate.Email;
+    user.UpdatedAt = DateTime.UtcNow;
     await _db.SaveChangesAsync();
 
-    return new UserDto(user.Id, user.Name, user.Username, user.Role, user.Email);
+    return new UserDto(user.Id, user.Name, user.UserName, user.Role, user.Email);
   }
 
   public async Task<int?> DeleteUser(int id)
@@ -78,8 +82,8 @@ public class UserService : IUserService
 
   public async Task<List<BookDto>> GetUserBooks(int userId)
   {
-    return await _db.UserBooks
-      .AsNoTracking()
+    return await _db
+      .UserBooks.AsNoTracking()
       .Where(ub => ub.UserId == userId)
       .Select(ub => new BookDto(
         ub.Book.Id,
@@ -96,8 +100,8 @@ public class UserService : IUserService
 
   public async Task<List<MovieDto>> GetUserMovies(int userId)
   {
-    return await _db.UserMovies
-      .AsNoTracking()
+    return await _db
+      .UserMovies.AsNoTracking()
       .Where(um => um.UserId == userId)
       .Select(um => new MovieDto(
         um.Movie.Id,
@@ -121,12 +125,15 @@ public class UserService : IUserService
     string? coverImagePath
   )
   {
-    if (!await _db.Users.AnyAsync(u => u.Id == userId)
-      || !await _db.Books.AnyAsync(b => b.Id == bookId))
+    if (
+      !await _db.Users.AnyAsync(u => u.Id == userId)
+      || !await _db.Books.AnyAsync(b => b.Id == bookId)
+    )
       return false;
 
-    var existing = await _db.UserBooks
-      .FirstOrDefaultAsync(ub => ub.UserId == userId && ub.BookId == bookId);
+    var existing = await _db.UserBooks.FirstOrDefaultAsync(ub =>
+      ub.UserId == userId && ub.BookId == bookId
+    );
     if (existing is not null)
     {
       existing.PurchaseDate = purchaseDate;
@@ -135,13 +142,15 @@ public class UserService : IUserService
       return true;
     }
 
-    _db.UserBooks.Add(new UserBook
-    {
-      UserId = userId,
-      BookId = bookId,
-      PurchaseDate = purchaseDate,
-      CoverImagePath = coverImagePath,
-    });
+    _db.UserBooks.Add(
+      new UserBook
+      {
+        UserId = userId,
+        BookId = bookId,
+        PurchaseDate = purchaseDate,
+        CoverImagePath = coverImagePath,
+      }
+    );
     await _db.SaveChangesAsync();
     return true;
   }
@@ -153,8 +162,9 @@ public class UserService : IUserService
     string? coverImagePath
   )
   {
-    var ownership = await _db.UserBooks
-      .FirstOrDefaultAsync(ub => ub.UserId == userId && ub.BookId == bookId);
+    var ownership = await _db.UserBooks.FirstOrDefaultAsync(ub =>
+      ub.UserId == userId && ub.BookId == bookId
+    );
     if (ownership is null)
       return false;
 
@@ -166,8 +176,9 @@ public class UserService : IUserService
 
   public async Task<bool> RemoveBookFromUser(int userId, int bookId)
   {
-    var ownership = await _db.UserBooks
-      .FirstOrDefaultAsync(ub => ub.UserId == userId && ub.BookId == bookId);
+    var ownership = await _db.UserBooks.FirstOrDefaultAsync(ub =>
+      ub.UserId == userId && ub.BookId == bookId
+    );
     if (ownership is null)
       return false;
 
@@ -183,12 +194,15 @@ public class UserService : IUserService
     string? coverImagePath
   )
   {
-    if (!await _db.Users.AnyAsync(u => u.Id == userId)
-      || !await _db.Movies.AnyAsync(m => m.Id == movieId))
+    if (
+      !await _db.Users.AnyAsync(u => u.Id == userId)
+      || !await _db.Movies.AnyAsync(m => m.Id == movieId)
+    )
       return false;
 
-    var existing = await _db.UserMovies
-      .FirstOrDefaultAsync(um => um.UserId == userId && um.MovieId == movieId);
+    var existing = await _db.UserMovies.FirstOrDefaultAsync(um =>
+      um.UserId == userId && um.MovieId == movieId
+    );
     if (existing is not null)
     {
       existing.PurchaseDate = purchaseDate;
@@ -197,13 +211,15 @@ public class UserService : IUserService
       return true;
     }
 
-    _db.UserMovies.Add(new UserMovie
-    {
-      UserId = userId,
-      MovieId = movieId,
-      PurchaseDate = purchaseDate,
-      CoverImagePath = coverImagePath,
-    });
+    _db.UserMovies.Add(
+      new UserMovie
+      {
+        UserId = userId,
+        MovieId = movieId,
+        PurchaseDate = purchaseDate,
+        CoverImagePath = coverImagePath,
+      }
+    );
     await _db.SaveChangesAsync();
     return true;
   }
@@ -215,8 +231,9 @@ public class UserService : IUserService
     string? coverImagePath
   )
   {
-    var ownership = await _db.UserMovies
-      .FirstOrDefaultAsync(um => um.UserId == userId && um.MovieId == movieId);
+    var ownership = await _db.UserMovies.FirstOrDefaultAsync(um =>
+      um.UserId == userId && um.MovieId == movieId
+    );
     if (ownership is null)
       return false;
 
@@ -228,8 +245,9 @@ public class UserService : IUserService
 
   public async Task<bool> RemoveMovieFromUser(int userId, int movieId)
   {
-    var ownership = await _db.UserMovies
-      .FirstOrDefaultAsync(um => um.UserId == userId && um.MovieId == movieId);
+    var ownership = await _db.UserMovies.FirstOrDefaultAsync(um =>
+      um.UserId == userId && um.MovieId == movieId
+    );
     if (ownership is null)
       return false;
 

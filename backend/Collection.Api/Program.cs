@@ -6,6 +6,7 @@ using DotNetEnv;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Scalar.AspNetCore;
+using Microsoft.AspNetCore.Identity;
 
 Env.TraversePath().Load();
 
@@ -39,6 +40,10 @@ builder.Services.AddOpenApi();
 builder.Services.AddDbContext<AppDbContext>(options =>
   options.UseNpgsql(connectionString)
 );
+builder
+  .Services.AddIdentityCore<User>()
+  .AddRoles<IdentityRole<int>>()
+  .AddEntityFrameworkStores<AppDbContext>();
 
 builder.Services.AddScoped<IBookService, BookService>();
 builder.Services.AddScoped<IMovieService, MovieService>();
@@ -72,26 +77,26 @@ app.Run();
 
 static async Task SeedDevelopmentDataAsync(AppDbContext db)
 {
-  var demoAdmin = await db.Users.FirstOrDefaultAsync(u => u.Username == "demo-admin");
+  var demoAdmin = await db.Users.FirstOrDefaultAsync(u => u.UserName == "demo-admin");
   if (demoAdmin is null)
   {
     demoAdmin = new User
     {
       Name = "Demo Admin",
-      Username = "demo-admin",
+      UserName = "demo-admin",
       Email = "admin@example.com",
       Role = Role.Admin,
     };
     db.Users.Add(demoAdmin);
   }
 
-  var demoReader = await db.Users.FirstOrDefaultAsync(u => u.Username == "demo-reader");
+  var demoReader = await db.Users.FirstOrDefaultAsync(u => u.UserName == "demo-reader");
   if (demoReader is null)
   {
     demoReader = new User
     {
       Name = "Demo Reader",
-      Username = "demo-reader",
+      UserName = "demo-reader",
       Email = "reader@example.com",
       Role = Role.Reader,
     };
