@@ -1,16 +1,16 @@
-@collection_project_HostAddress = http://localhost:5183
+@collection_project_HostAddress = http://localhost:5183/api/book
 
-GET {{collection_project_HostAddress}}/api/book
+GET {{collection_project_HostAddress}}
 Accept: application/json
 
 ###
 
-GET {{collection_project_HostAddress}}/api/book/1
+GET {{collection_project_HostAddress}}1
 Accept: application/json
 
 ###
 
-POST {{collection_project_HostAddress}}/api/book
+POST {{collection_project_HostAddress}}
 Content-Type: application/json
 
 {
@@ -19,20 +19,19 @@ Content-Type: application/json
 
 ###
 
-POST {{collection_project_HostAddress}}/api/book
+POST {{collection_project_HostAddress}}
 Content-Type: application/json
 
 {
-  "Title": "1985",
+  "Title": "Ketä",
   "Author": "James Orvell",
   "Isbn": "12345",
-  "CoverImagePath": "asd/",
-  "Format": "Paperback"
+  "CoverImagePath": "asd/"
 }
 
 ###
 
-PUT {{collection_project_HostAddress}}/api/book
+PUT {{collection_project_HostAddress}}
 Content-Type: application/json
 
 {
@@ -46,6 +45,6 @@ Content-Type: application/json
 
 ###
 
-DELETE {{collection_project_HostAddress}}/api/book/3
+DELETE {{collection_project_HostAddress}}/3
 
 ###

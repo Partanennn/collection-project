@@ -1,0 +1,50 @@
+@collection_project_HostAddress = http://localhost:5183/api/movie
+
+GET {{collection_project_HostAddress}}
+Accept: application/json
+
+###
+
+GET {{collection_project_HostAddress}}/1
+Accept: application/json
+
+###
+
+POST {{collection_project_HostAddress}}
+Content-Type: application/json
+
+{
+  "id": 1
+}
+
+###
+
+POST {{collection_project_HostAddress}}
+Content-Type: application/json
+
+{
+  "Title": "Ketä",
+  "Author": "James Orvell",
+  "Isbn": "12345",
+  "CoverImagePath": "asd/"
+}
+
+###
+
+PUT {{collection_project_HostAddress}}
+Content-Type: application/json
+
+{
+  "Id": "2",
+  "Title": "1985",
+  "Author": "James Orvelli",
+  "Isbn": "111111",
+  "CoverImagePath": "asd/kansikuva.jpg",
+  "Format": "Hardcover"
+}
+
+###
+
+DELETE {{collection_project_HostAddress}}/3
+
+###
