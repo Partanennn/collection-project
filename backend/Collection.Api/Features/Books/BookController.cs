@@ -1,5 +1,6 @@
 namespace Collection.Api.Features.Books;
 
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 [ApiController]
@@ -14,6 +15,7 @@ public class BookController : ControllerBase
   }
 
   [HttpGet]
+  [Authorize(Roles = "Admin")]
   public async Task<ActionResult<List<BookDto>>> GetAllBooks()
   {
     var books = await _bookService.GetAllBooks();

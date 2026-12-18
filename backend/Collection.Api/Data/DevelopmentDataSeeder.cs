@@ -12,7 +12,6 @@ public static class DevelopmentDataSeeder
         Name = "Demo Admin",
         UserName = "demo-admin",
         Email = "admin@example.com",
-        Role = Role.Admin,
       };
       db.Users.Add(demoAdmin);
     }
@@ -25,15 +24,14 @@ public static class DevelopmentDataSeeder
         Name = "Demo Reader",
         UserName = "demo-reader",
         Email = "reader@example.com",
-        Role = Role.Reader,
       };
       db.Users.Add(demoReader);
     }
 
     await db.SaveChangesAsync();
 
-    var cleanCodeHardcover = await db.Books.FirstOrDefaultAsync(
-      b => b.Isbn == "9780132350884" && b.Format == MediaFormat.Hardcover
+    var cleanCodeHardcover = await db.Books.FirstOrDefaultAsync(b =>
+      b.Isbn == "9780132350884" && b.Format == MediaFormat.Hardcover
     );
     if (cleanCodeHardcover is null)
     {
@@ -48,8 +46,8 @@ public static class DevelopmentDataSeeder
       db.Books.Add(cleanCodeHardcover);
     }
 
-    var cleanCodeEbook = await db.Books.FirstOrDefaultAsync(
-      b => b.Isbn == "9780132350884" && b.Format == MediaFormat.Ebook
+    var cleanCodeEbook = await db.Books.FirstOrDefaultAsync(b =>
+      b.Isbn == "9780132350884" && b.Format == MediaFormat.Ebook
     );
     if (cleanCodeEbook is null)
     {
@@ -64,8 +62,8 @@ public static class DevelopmentDataSeeder
       db.Books.Add(cleanCodeEbook);
     }
 
-    var pragmaticProgrammer = await db.Books.FirstOrDefaultAsync(
-      b => b.Isbn == "9780135957059" && b.Format == MediaFormat.Paperback
+    var pragmaticProgrammer = await db.Books.FirstOrDefaultAsync(b =>
+      b.Isbn == "9780135957059" && b.Format == MediaFormat.Paperback
     );
     if (pragmaticProgrammer is null)
     {
@@ -178,8 +176,8 @@ public static class DevelopmentDataSeeder
 
     foreach (var seededMovie in movies)
     {
-      var exists = await db.Movies.AnyAsync(
-        m => m.Imdb == seededMovie.Imdb && m.Format == seededMovie.Format
+      var exists = await db.Movies.AnyAsync(m =>
+        m.Imdb == seededMovie.Imdb && m.Format == seededMovie.Format
       );
       if (!exists)
         db.Movies.Add(seededMovie);
@@ -226,28 +224,36 @@ public static class DevelopmentDataSeeder
   {
     if (!await db.UserBooks.AnyAsync(ub => ub.UserId == userId && ub.BookId == bookId))
     {
-      db.UserBooks.Add(new UserBook
-      {
-        UserId = userId,
-        BookId = bookId,
-        PurchaseDate = purchaseDate,
-      });
+      db.UserBooks.Add(
+        new UserBook
+        {
+          UserId = userId,
+          BookId = bookId,
+          PurchaseDate = purchaseDate,
+        }
+      );
     }
 
     if (imdb is not null && movieFormat.HasValue)
     {
-      var movie = await db.Movies.FirstOrDefaultAsync(
-        m => m.Imdb == imdb && m.Format == movieFormat.Value
+      var movie = await db.Movies.FirstOrDefaultAsync(m =>
+        m.Imdb == imdb && m.Format == movieFormat.Value
       );
-      if (movie is not null
-        && !await db.UserMovies.AnyAsync(um => um.UserId == userId && um.MovieId == movie.Id))
+      if (
+        movie is not null
+        && !await db.UserMovies.AnyAsync(um =>
+          um.UserId == userId && um.MovieId == movie.Id
+        )
+      )
       {
-        db.UserMovies.Add(new UserMovie
-        {
-          UserId = userId,
-          MovieId = movie.Id,
-          PurchaseDate = purchaseDate,
-        });
+        db.UserMovies.Add(
+          new UserMovie
+          {
+            UserId = userId,
+            MovieId = movie.Id,
+            PurchaseDate = purchaseDate,
+          }
+        );
       }
     }
   }

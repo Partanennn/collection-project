@@ -1,5 +1,6 @@
 using Collection.Api.Features.Books;
 using Collection.Api.Features.Movies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 
 namespace Collection.Api.Features.Users;
@@ -18,12 +19,21 @@ public class UserService : IUserService
     var users = await _db
       .Users.AsNoTracking()
       .OrderBy(u => u.Id)
-      .Select(u => new UserDto(u.Id, u.Name, u.UserName, u.Role, u.Email))
+      .Select(u => new UserDto(
+        u.Id,
+        u.Name,
+        u.UserName,
+        u.Email,
+        _db.UserRoles.Where(ur => ur.UserId == u.Id)
+          .Join(_db.Roles, ur => ur.RoleId, r => r.Id, (ur, r) => r.Name!)
+          .ToList()
+      ))
       .ToListAsync();
 
     return users;
   }
 
+  [Authorize(Roles = Roles.Admin)]
   public async Task<UserDto?> GetUserById(int id)
   {
     var user = await _db.Users.FirstOrDefaultAsync(u => u.Id == id);
@@ -31,7 +41,15 @@ public class UserService : IUserService
     if (user is null)
       return null;
 
-    return new UserDto(user.Id, user.Name, user.UserName, user.Role, user.Email);
+    return new UserDto(
+      user.Id,
+      user.Name,
+      user.UserName,
+      user.Email,
+      _db.UserRoles.Where(ur => ur.UserId == user.Id)
+        .Join(_db.Roles, ur => ur.RoleId, r => r.Id, (ur, r) => r.Name!)
+        .ToList()
+    );
   }
 
   public async Task<UserDto> CreateUser(CreateUserRequest newUser)
@@ -40,14 +58,21 @@ public class UserService : IUserService
     {
       Name = newUser.Name,
       UserName = newUser.Username,
-      Role = newUser.Role,
       Email = newUser.Email,
     };
 
     await _db.Users.AddAsync(user);
     await _db.SaveChangesAsync();
 
-    return new UserDto(user.Id, user.Name, user.UserName, user.Role, user.Email);
+    return new UserDto(
+      user.Id,
+      user.Name,
+      user.UserName,
+      user.Email,
+      _db.UserRoles.Where(ur => ur.UserId == user.Id)
+        .Join(_db.Roles, ur => ur.RoleId, r => r.Id, (ur, r) => r.Name!)
+        .ToList()
+    );
   }
 
   public async Task<UserDto?> UpdateUser(int id, UpdateUserRequest userToUpdate)
@@ -58,12 +83,19 @@ public class UserService : IUserService
 
     user.Name = userToUpdate.Name;
     user.UserName = userToUpdate.Username;
-    user.Role = userToUpdate.Role;
     user.Email = userToUpdate.Email;
     user.UpdatedAt = DateTime.UtcNow;
     await _db.SaveChangesAsync();
 
-    return new UserDto(user.Id, user.Name, user.UserName, user.Role, user.Email);
+    return new UserDto(
+      user.Id,
+      user.Name,
+      user.UserName,
+      user.Email,
+      _db.UserRoles.Where(ur => ur.UserId == user.Id)
+        .Join(_db.Roles, ur => ur.RoleId, r => r.Id, (ur, r) => r.Name!)
+        .ToList()
+    );
   }
 
   public async Task<int?> DeleteUser(int id)

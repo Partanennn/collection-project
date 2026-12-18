@@ -78,6 +78,36 @@ using (var scope = app.Services.CreateScope())
   {
     await DevelopmentDataSeeder.SeedDevelopmentDataAsync(dbContext);
   }
+
+  // Seed roles and first admin
+
+  var roles = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<int>>>();
+  var users = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
+
+  if (!await roles.RoleExistsAsync(Roles.Admin))
+    await roles.CreateAsync(new IdentityRole<int>(Roles.Admin));
+
+  var email = cfg["ADMIN_EMAIL"];
+  var password = cfg["ADMIN_PASSWORD"];
+  var admins = await users.GetUsersInRoleAsync(Roles.Admin);
+  if (
+    admins.Count == 0
+    && !string.IsNullOrWhiteSpace(email)
+    && !string.IsNullOrWhiteSpace(password)
+    && await users.FindByEmailAsync(email) is null
+  )
+  {
+    var admin = new User
+    {
+      UserName = email,
+      Email = email,
+      Name = "Admin",
+      EmailConfirmed = true,
+    };
+    var result = await users.CreateAsync(admin, password);
+    if (result.Succeeded)
+      await users.AddToRoleAsync(admin, "Admin");
+  }
 }
 
 // Configure the HTTP request pipeline.
