@@ -1,7 +1,5 @@
 using Collection.Api.Features.Books;
 using Collection.Api.Features.Movies;
-using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace Collection.Api.Features.Users;
