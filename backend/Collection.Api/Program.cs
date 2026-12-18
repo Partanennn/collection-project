@@ -43,9 +43,20 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 // Identity
 builder
-  .Services.AddIdentityCore<User>()
+  .Services.AddIdentityApiEndpoints<User>(options =>
+  {
+    options.User.RequireUniqueEmail = true;
+    options.Password.RequiredLength = 10;
+  })
   .AddRoles<IdentityRole<int>>()
   .AddEntityFrameworkStores<AppDbContext>();
+builder.Services.AddAuthorization();
+
+builder.Services.AddCors(options =>
+  options.AddPolicy("frontend", policy =>
+    policy.WithOrigins(cfg["CLIENT_ORIGIN"] ?? "").AllowAnyHeader().AllowAnyMethod()
+  )
+);
 
 // Services
 builder.Services.AddScoped<IBookService, BookService>();
@@ -53,6 +64,10 @@ builder.Services.AddScoped<IMovieService, MovieService>();
 builder.Services.AddScoped<IUserService, UserService>();
 
 var app = builder.Build();
+
+app.UseCors("frontend");
+app.UseAuthentication();
+app.UseAuthorization();
 
 using (var scope = app.Services.CreateScope())
 {
@@ -72,7 +87,9 @@ if (app.Environment.IsDevelopment())
   app.MapScalarApiReference();
 }
 
-app.MapControllers();
+app.MapGroup("/api/auth").WithTags("Auth").MapIdentityApi<User>();
+
+app.MapControllers().RequireAuthorization();
 
 app.UseHttpsRedirection();
 
