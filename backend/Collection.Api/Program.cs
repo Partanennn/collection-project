@@ -5,6 +5,7 @@ using Collection.Api.Features.Users;
 using DotNetEnv;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi;
 using Npgsql;
 using Scalar.AspNetCore;
 
@@ -13,6 +14,7 @@ Env.TraversePath().Load();
 var builder = WebApplication.CreateBuilder(args);
 var cfg = builder.Configuration;
 
+// Database connection
 string connectionString;
 if (!string.IsNullOrWhiteSpace(cfg["DB_NAME"]))
 {
@@ -30,16 +32,45 @@ else
   connectionString = cfg.GetConnectionString("Default")
     ?? throw new InvalidOperationException("No database configuration found");
 }
+builder.Services.AddDbContext<AppDbContext>(options =>
+  options.UseNpgsql(connectionString)
+);
 
 builder
   .Services.AddControllers()
   .AddJsonOptions(o =>
     o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter())
   );
-builder.Services.AddOpenApi();
-builder.Services.AddDbContext<AppDbContext>(options =>
-  options.UseNpgsql(connectionString)
-);
+
+// OpenApi/Scalar config
+builder.Services.AddOpenApi(options =>
+{
+  options.AddDocumentTransformer(
+    (document, context, cancellationToken) =>
+    {
+      document.Components ??= new OpenApiComponents();
+      document.Components.SecuritySchemes ??=
+        new Dictionary<string, IOpenApiSecurityScheme>();
+      document.Components.SecuritySchemes["Bearer"] = new OpenApiSecurityScheme
+      {
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        Description = "Paste the accessToken from /api/auth/login",
+      };
+
+      // applies the scheme to every operation in the document
+      document.Security =
+      [
+        new OpenApiSecurityRequirement
+        {
+          [new OpenApiSecuritySchemeReference("Bearer", document)] = [],
+        },
+      ];
+
+      return Task.CompletedTask;
+    }
+  );
+});
 
 // Identity
 builder
@@ -65,10 +96,12 @@ builder.Services.AddScoped<IUserService, UserService>();
 
 var app = builder.Build();
 
+// Security
 app.UseCors("frontend");
 app.UseAuthentication();
 app.UseAuthorization();
 
+// Seeding, Admin role creation
 using (var scope = app.Services.CreateScope())
 {
   var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
