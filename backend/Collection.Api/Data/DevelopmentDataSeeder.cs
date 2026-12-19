@@ -1,19 +1,20 @@
+using System.Reflection.Metadata;
 using Microsoft.EntityFrameworkCore;
 
 public static class DevelopmentDataSeeder
 {
   public static async Task SeedDevelopmentDataAsync(AppDbContext db)
   {
-    var demoAdmin = await db.Users.FirstOrDefaultAsync(u => u.UserName == "demo-admin");
-    if (demoAdmin is null)
+    var demoAleksi = await db.Users.FirstOrDefaultAsync(u => u.UserName == "demo-aleksi");
+    if (demoAleksi is null)
     {
-      demoAdmin = new User
+      demoAleksi = new User
       {
-        Name = "Demo Admin",
-        UserName = "demo-admin",
-        Email = "admin@example.com",
+        Name = "Demo Aleksi",
+        UserName = "demo-aleksi",
+        Email = "aleksi@example.com",
       };
-      db.Users.Add(demoAdmin);
+      db.Users.Add(demoAleksi);
     }
 
     var demoReader = await db.Users.FirstOrDefaultAsync(u => u.UserName == "demo-reader");
@@ -187,7 +188,7 @@ public static class DevelopmentDataSeeder
 
     await AddOwnershipAsync(
       db,
-      demoAdmin.Id,
+      demoAleksi.Id,
       cleanCodeHardcover.Id,
       "TT0133093",
       MediaFormat.BluRay,
